@@ -43,8 +43,4 @@ The classifier tests mock Groq and run without an API key or a network connectio
 python3 -m unittest -v
 ```
 
-## Edit the local FAQs
 
-1. Choose the questions you want to include from the [official FAST-NUCES admissions FAQ](https://www.nu.edu.pk/Admissions/FAQ).
-2. Open `data/faqs.json` and edit the entries. Keep a single JSON list with one object per FAQ. Put the question in `question`, summarize its official answer in `answer`, and put `https://www.nu.edu.pk/Admissions/FAQ` in `source_url`. Use double quotes for keys and text values, and put commas between objects.
-3. Save the file and rerun the app with a keyword from one of the new entries to check the result and its source.
