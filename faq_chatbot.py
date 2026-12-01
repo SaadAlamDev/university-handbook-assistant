@@ -1,4 +1,6 @@
+import argparse
 import json
+import sys
 from pathlib import Path
 
 
@@ -26,7 +28,7 @@ def search_faqs(faqs, keyword):
     return matches
 
 
-def main():
+def run_keyword_search():
     faqs = load_faqs(FAQ_PATH)
     keyword = input("Enter a keyword: ").strip()
     if not keyword:
@@ -45,5 +47,34 @@ def main():
         print(f"Source: {faq['source_url']}")
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Search or classify university FAQ questions."
+    )
+    commands = parser.add_subparsers(dest="command")
+    classify = commands.add_parser("classify", help="Label a question using Groq.")
+    classify.add_argument("question", nargs="+", help="Question to classify.")
+    args = parser.parse_args(argv)
+
+    if args.command is None:
+        run_keyword_search()
+        return 0
+
+    question = " ".join(args.question).strip()
+    if not question:
+        classify.error("Please enter a question to classify.")
+
+    from question_classifier import classify_question
+
+    try:
+        category = classify_question(question)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    print(category)
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
