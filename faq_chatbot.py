@@ -1,10 +1,19 @@
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
+from faq_answer import answer_question
+from question_classifier import classify_question
+
 
 FAQ_PATH = Path(__file__).resolve().parent / "data" / "faqs.json"
+STOP_WORDS = set(
+    "a an and are as at be by can could did do does for from had has have how i "
+    "in is it me my of on or per should that the their them they this to was we "
+    "were what when where which who will with would you your".split()
+)
 
 
 def load_faqs(file_path):
@@ -28,6 +37,25 @@ def search_faqs(faqs, keyword):
     return matches
 
 
+def meaningful_words(text):
+    """Split text into distinct, case-insensitive words without common filler words."""
+    return set(re.findall(r"\w+", text.casefold())) - STOP_WORDS
+
+
+def rank_faqs(faqs, question):
+    """Return up to three FAQs, ranked by how many question words they share."""
+    question_words = meaningful_words(question)
+    scored_faqs = []
+    for faq in faqs:
+        faq_words = meaningful_words(faq["question"] + " " + faq["answer"])
+        score = len(question_words & faq_words)
+        if score:
+            scored_faqs.append((score, faq))
+
+    scored_faqs.sort(key=lambda match: match[0], reverse=True)
+    return [faq for _, faq in scored_faqs[:3]]
+
+
 def run_keyword_search():
     faqs = load_faqs(FAQ_PATH)
     keyword = input("Enter a keyword: ").strip()
@@ -47,13 +75,27 @@ def run_keyword_search():
         print(f"Source: {faq['source_url']}")
 
 
+def run_ask(question):
+    matches = rank_faqs(load_faqs(FAQ_PATH), question)
+    if not matches:
+        print("No matching FAQs found for that question.")
+        return
+
+    answer, urls = answer_question(question, matches)
+    print(answer)
+    for url in urls:
+        print(f"Source: {url}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Search or classify university FAQ questions."
+        description="Search, classify, or ask university FAQ questions."
     )
     commands = parser.add_subparsers(dest="command")
     classify = commands.add_parser("classify", help="Label a question using Groq.")
     classify.add_argument("question", nargs="+", help="Question to classify.")
+    ask = commands.add_parser("ask", help="Answer a question using the local FAQs.")
+    ask.add_argument("question", nargs="+", help="Question to answer.")
     args = parser.parse_args(argv)
 
     if args.command is None:
@@ -62,17 +104,18 @@ def main(argv=None):
 
     question = " ".join(args.question).strip()
     if not question:
-        classify.error("Please enter a question to classify.")
-
-    from question_classifier import classify_question
+        command_parser = ask if args.command == "ask" else classify
+        command_parser.error(f"Please enter a question to {args.command}.")
 
     try:
-        category = classify_question(question)
+        if args.command == "ask":
+            run_ask(question)
+        else:
+            print(classify_question(question))
     except RuntimeError as error:
         print(error, file=sys.stderr)
         return 1
 
-    print(category)
     return 0
 
 

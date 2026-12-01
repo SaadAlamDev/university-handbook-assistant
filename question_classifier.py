@@ -1,5 +1,6 @@
 import json
-import os
+
+from groq_client import request_json
 
 
 CATEGORIES = {
@@ -19,32 +20,13 @@ SYSTEM_PROMPT = (
 
 def classify_question(question):
     """Ask Groq to label a question and return its validated category."""
-    api_key = os.getenv("GROQ_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Set the GROQ_API_KEY environment variable to classify questions.")
-
-    try:
-        from groq import APIError, Groq
-    except ModuleNotFoundError as error:
-        raise RuntimeError(
-            "Install the Groq SDK with python3 -m pip install -r requirements.txt."
-        ) from error
-
-    try:
-        with Groq(api_key=api_key, timeout=15.0) as client:
-            response = client.chat.completions.create(
-                model="openai/gpt-oss-20b",
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": question},
-                ],
-                response_format={"type": "json_object"},
-            )
-    except APIError as error:
-        raise RuntimeError(
-            "Groq API request failed. Check your API key and connection, then try again."
-        ) from error
-
+    response = request_json(
+        [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": question},
+        ],
+        purpose="classify questions",
+    )
     return validate_response(response)
 
 
