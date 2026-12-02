@@ -55,6 +55,18 @@ python3 faq_chatbot.py ask "Can I pay the admission fee in installments?"
 
 If there are zero matches, the CLI prints `No matching FAQs found for that question.` and skips Groq.
 
+## Evaluate retrieval offline
+
+From the project directory, run the same keyword ranking that `ask` uses against 10 labeled questions. The evaluation uses the Python standard library and runs without Groq or an API key. [Evaluation questions](data/retrieval_eval.json)
+
+```sh
+python3 evaluate_retrieval.py
+```
+
+The script prints each expected FAQ, the ranked results, and whether the expected entry appeared in the first three. The baseline Hit@3 is **7/8 (87.5%)** across answerable questions. Separately, retrieval returned entries for **1 of 2** out-of-scope questions. The installment question matched admissions and fee vocabulary, while the swimming-pool question returned nothing.
+
+The mail-in application paraphrase missed because the FAQ says “No applications via post or hand are accepted” and the question uses “mail my paperwork.” The ranker needs shared words. With only three FAQs, Hit@3 measures whether the expected entry was retrieved at all. It gives the same credit to a first-place and a third-place result.
+
 ## Run the tests
 
 The classifier and answer tests mock Groq and run without an API key or a network connection.

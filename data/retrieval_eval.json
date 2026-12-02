@@ -1,0 +1,42 @@
+[
+  {
+    "question": "How can I apply for admission?",
+    "expected_faq": "How Can I Apply for Admission?"
+  },
+  {
+    "question": "Which admission tests are accepted for Fall 2026?",
+    "expected_faq": "Which admission tests are accepted for Fall 2026?"
+  },
+  {
+    "question": "What is the fee per credit hour?",
+    "expected_faq": "What is the fee per credit hour?"
+  },
+  {
+    "question": "Can I mail my paperwork to be considered for a place at the university?",
+    "expected_faq": "How Can I Apply for Admission?"
+  },
+  {
+    "question": "Where do I submit my application online?",
+    "expected_faq": "How Can I Apply for Admission?"
+  },
+  {
+    "question": "Can I use SAT scores to get into an undergraduate program?",
+    "expected_faq": "Which admission tests are accepted for Fall 2026?"
+  },
+  {
+    "question": "What exams are an option for a PhD applicant?",
+    "expected_faq": "Which admission tests are accepted for Fall 2026?"
+  },
+  {
+    "question": "How much does a single credit cost?",
+    "expected_faq": "What is the fee per credit hour?"
+  },
+  {
+    "question": "Can I pay the admission fee in installments?",
+    "expected_faq": null
+  },
+  {
+    "question": "Does the campus have a swimming pool?",
+    "expected_faq": null
+  }
+]
