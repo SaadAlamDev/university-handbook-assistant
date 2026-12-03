@@ -4,6 +4,7 @@ import re
 import sys
 from pathlib import Path
 
+from embedding_retrieval import make_embedding_ranker
 from faq_answer import answer_question
 from question_classifier import classify_question
 
@@ -75,8 +76,13 @@ def run_keyword_search():
         print(f"Source: {faq['source_url']}")
 
 
-def run_ask(question):
-    matches = rank_faqs(load_faqs(FAQ_PATH), question)
+def run_ask(question, retrieval="keyword"):
+    faqs = load_faqs(FAQ_PATH)
+    if retrieval == "embedding" and faqs:
+        rank = make_embedding_ranker(faqs)
+        matches = [faq for faq, _ in rank(question)]
+    else:
+        matches = rank_faqs(faqs, question)
     if not matches:
         print("No matching FAQs found for that question.")
         return
@@ -95,6 +101,10 @@ def main(argv=None):
     classify = commands.add_parser("classify", help="Label a question using Groq.")
     classify.add_argument("question", nargs="+", help="Question to classify.")
     ask = commands.add_parser("ask", help="Answer a question using the local FAQs.")
+    ask.add_argument(
+        "--retrieval", choices=("keyword", "embedding"), default="keyword",
+        help="Method for ranking FAQs (default: keyword).",
+    )
     ask.add_argument("question", nargs="+", help="Question to answer.")
     args = parser.parse_args(argv)
 
@@ -109,7 +119,7 @@ def main(argv=None):
 
     try:
         if args.command == "ask":
-            run_ask(question)
+            run_ask(question, args.retrieval)
         else:
             print(classify_question(question))
     except RuntimeError as error:

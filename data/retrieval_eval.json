@@ -33,10 +33,14 @@
   },
   {
     "question": "Can I pay the admission fee in installments?",
-    "expected_faq": null
+    "expected_faq": "Can fees be paid in installments?"
   },
   {
     "question": "Does the campus have a swimming pool?",
+    "expected_faq": null
+  },
+  {
+    "question": "What is the deadline to apply for a tuition fee refund?",
     "expected_faq": null
   }
 ]
