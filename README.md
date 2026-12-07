@@ -95,6 +95,26 @@ MiniLM retrieved the application FAQ at rank 3 for the mail paraphrase and the i
 
 The new deadline question shares the phrase “tuition fee” and the word “refund” with the refund FAQ. Both methods retrieved that FAQ, but it refers to HEC guidelines without giving a tuition refund deadline. The question tests whether a strong topic match can still leave the requested fact unanswered.
 
+## Try the admissions calendar over local MCP
+
+From the project directory, use Python 3.10 or newer. If you already have `.venv`, skip the first command. The demo needs only the official MCP Python SDK and runs without a model or API key. [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/)
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-mcp.txt
+.venv/bin/python admission_mcp_demo.py
+```
+
+1. `main()` starts the server as a child process using the same Python interpreter. The SDK initializes the connection over the server's standard input and output. The client sends `tools/list` and prints the advertised tool name. [Demo client](admission_mcp_demo.py) · [MCP stdio transport](https://py.sdk.modelcontextprotocol.io/client/transports/#stdio)
+2. The client sends `tools/call` with the name `find_admission_events` and the arguments `{"start_date": "2027-05-10", "end_date": "2027-05-15"}`. The registered server function calls `admission_events.find_admission_events(start_date, end_date)`, which validates the dates and reads the bundled fictional calendar. [MCP server](admission_mcp_server.py) · [Calendar lookup](admission_events.py)
+3. The SDK sends back a tool result with `structuredContent` containing `sample_calendar` and `events`, plus a text copy in `content`. The client prints the MCP result as JSON before making the next call. [MCP structured output](https://py.sdk.modelcontextprotocol.io/servers/structured-output/)
+
+| Dates sent | What the demo prints |
+| --- | --- |
+| `2027-05-10` through `2027-05-15` | `isError: false` with the online admissions information session and Lahore campus tour |
+| `2027-05-16` through `2027-05-19` | `isError: false` with `events: []` |
+| `2027-02-30` through `2027-05-15` | `isError: true` with a message that `start_date` must be a valid date in `YYYY-MM-DD` format |
+
 ## Run the tests
 
 The tests use fake embeddings and mocked Groq responses, so they run without a model download, an API key, or a network connection.

@@ -1,0 +1,25 @@
+{
+  "description": "Fictional sample admissions calendar for testing the agent",
+  "events": [
+    {
+      "date": "2027-05-10",
+      "title": "Admissions information session",
+      "location": "Online"
+    },
+    {
+      "date": "2027-05-15",
+      "title": "Campus tour",
+      "location": "Lahore campus"
+    },
+    {
+      "date": "2027-05-20",
+      "title": "Application workshop",
+      "location": "Online"
+    },
+    {
+      "date": "2027-06-02",
+      "title": "Admission test preparation session",
+      "location": "Islamabad campus"
+    }
+  ]
+}
